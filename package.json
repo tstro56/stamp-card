@@ -1,0 +1,11 @@
+{
+  "name": "stamp-card",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/store.js --bundle --minify --format=esm --target=safari16 --outfile=store.js"
+  },
+  "devDependencies": {
+    "esbuild": "*",
+    "firebase": "13.5.1"
+  }
+}
