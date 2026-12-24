@@ -1,5 +1,5 @@
 // Keeps a copy of the app on the device so it opens without signal. Saved data is handled by Firestore.
-const V = 'stamp-card-2';
+const V = 'stamp-card-3';
 const FILES = ['./', 'store.js', 'manifest.webmanifest', 'logo-192.png', 'logo-512.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('stamp-card-') && x !== V).map((x) => caches.delete(x)))).then(() => self.clients.claim())));

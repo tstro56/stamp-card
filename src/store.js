@@ -1,7 +1,7 @@
 // Sign-in and saved data. Who may read or write is decided by the Firestore rules, not here.
 import { initializeApp } from 'firebase/app';
 import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut } from 'firebase/auth';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, getDoc, setDoc, deleteDoc, onSnapshot, terminate, clearIndexedDbPersistence } from 'firebase/firestore';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, getDoc, getDocs, setDoc, deleteDoc, onSnapshot, terminate, clearIndexedDbPersistence } from 'firebase/firestore';
 
 const app = initializeApp({
   apiKey: 'AIzaSyBNPADSrrGo11uUd7iJaK66tRwK1voUkeg',
@@ -30,6 +30,7 @@ const ref = (path) => {
 };
 const coll = (q) => ({
   where: (f, op, v) => coll(query(q, where(f, op, v))),
+  get: () => getDocs(q),
   onSnapshot: (next, err) => onSnapshot(q, { includeMetadataChanges: true }, next, (e) => { denied(e); err?.(e); }),
 });
 const db = { doc: ref, collection: (c) => coll(collection(fs, c)) };
