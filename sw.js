@@ -1,7 +1,7 @@
 // Keeps a copy of the app on the device so it opens without signal. Saved data is handled by Firestore.
-const V = 'stamp-card-3';
+const V = 'stamp-card-4';
 const FILES = ['./', 'store.js', 'manifest.webmanifest', 'logo-192.png', 'logo-512.png'];
-self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
+self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('stamp-card-') && x !== V).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
@@ -14,6 +14,6 @@ self.addEventListener('fetch', (e) => {
   // Newest version first, the kept copy when the network is slow or gone.
   e.respondWith(new Promise((done, fail) => {
     const t = setTimeout(() => kept().then((r) => r && done(r)), 2500);
-    fetch(e.request).then((r) => { clearTimeout(t); done(save(r)); }, (x) => { clearTimeout(t); kept().then((r) => (r ? done(r) : fail(x))); });
+    fetch(e.request.url, { cache: 'no-cache' }).then((r) => { clearTimeout(t); done(save(r)); }, (x) => { clearTimeout(t); kept().then((r) => (r ? done(r) : fail(x))); });
   }));
 });
