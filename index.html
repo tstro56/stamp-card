@@ -9,8 +9,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Stamp Card">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" id="touch" href="icon-tanner.png">
-<link rel="icon" href="icon-tanner.png">
+<link rel="apple-touch-icon" id="touch" href="logo-192.png">
+<link rel="icon" href="logo-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Sofia+Sans+Condensed:wght@600;700&display=swap">
@@ -43,7 +43,7 @@ h1,h2,h3,p{margin:0}h1,.big{font-family:var(--disp),"Hanken Grotesk",sans-serif;
 #gate button{min-height:52px;padding:0 24px;border-radius:12px;background:#fff;color:#16181d;font-weight:600;margin-top:8px}
 </style>
 <div id="bar-top"></div>
-<div id="gate" hidden><img src="icon-tanner.png" alt=""><h1>Stamp Card</h1><p id="gate-m"></p><button id="gate-in">Sign in with Google</button><button id="gate-out" hidden>Use another account</button><p class="err" id="gate-e" role="alert" hidden></p></div>
+<div id="gate" hidden><img src="logo-192.png" alt=""><h1>Stamp Card</h1><p id="gate-m"></p><button id="gate-in">Sign in with Google</button><button id="gate-out" hidden>Use another account</button><p class="err" id="gate-e" role="alert" hidden></p></div>
 <script>try{if(!localStorage.getItem('in'))document.getElementById('gate').hidden=false}catch{}</script>
 
 <style>
@@ -406,7 +406,7 @@ const pref=d=>merge('prefs/'+who,d).catch(e=>{if($('look').open)$('l-p').textCon
 const paperBg=(o,p=o.paper)=>{const[,bg,lt]=THEMES[o.theme];return p==='dark'?(lt?'#1f2126':`color-mix(in srgb,#fff 9%,${bg})`):o.theme==='white'&&(p==='light'||p==='white')?'#f2f2f1':PAPERS[p][1]};
 function paint(){const o=lookOf(who),[,bg,lt]=THEMES[o.theme],[,,dk]=PAPERS[o.paper],v={bg,on:lt?'#16181d':'#ffffff',acc:ACCENTS[o.accent][lt?2:1],'acc-t':lt?'#ffffff':'#14161a',panel:lt?(o.theme==='white'?'#f2f2f1':'#ffffff'):`color-mix(in srgb,#fff 7%,${bg})`,
   card:paperBg(o),cacc:ACCENTS[o.accent][dk?1:2],cink:dk?'#f4f4f2':'#16181d',disp:FONTS[o.font][1],dw:FONTS[o.font][2]};
- const r=document.documentElement;for(const k in v)r.style.setProperty('--'+k,v[k]);r.style.colorScheme=lt?'light':'dark';r.style.setProperty('--strip',lt?'#16181d':bg);document.querySelector('meta[name=theme-color]').content=bg;$('touch').href=`icon-${who}.png`;$('card').className='e-'+o.edge+' s-'+o.slot}
+ const r=document.documentElement;for(const k in v)r.style.setProperty('--'+k,v[k]);r.style.colorScheme=lt?'light':'dark';r.style.setProperty('--strip',lt?'#16181d':bg);document.querySelector('meta[name=theme-color]').content=bg;$('card').className='e-'+o.edge+' s-'+o.slot}
 let lookTab='card';
 function drawLook(){const o=lookOf(who),f=document.activeElement?.id;$('l-p').textContent=`For ${NAMES[who]}'s side only`;
  for(const t of['card','app'])$('lt-'+t).setAttribute('aria-pressed',t===lookTab);
