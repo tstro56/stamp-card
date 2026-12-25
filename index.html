@@ -74,7 +74,7 @@ h1,h2,h3,p{margin:0}h1,.big{font-family:var(--disp),"Hanken Grotesk",sans-serif;
 @keyframes inl{from{transform:translateX(-60px);opacity:0}}@keyframes inr{from{transform:translateX(60px);opacity:0}}
 #days.month{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px 3px}.month .wd{text-align:center;font-size:13px;color:var(--cmute);padding-bottom:4px}
 .month .day{padding:3px 2px;gap:2px;border-radius:8px}.month .day:not(.has) .slot{border-color:transparent;background:none}.month .day:not(.has) .slot::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--cline)}.month .day:disabled .slot{opacity:.5}
-.slot.nx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:center;gap:2px}.slot.nx .st{position:static;width:100%}
+.month .more{font-size:13px;line-height:1.25}
 #days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}
 .day{display:grid;gap:8px;justify-items:center;font-size:13px;color:var(--cmute);border-radius:12px;padding:7px 5px 7px}
 .day .slot{width:100%;aspect-ratio:1;border-radius:50%;border:1px solid var(--cline);display:grid;place-items:center;position:relative}
@@ -83,10 +83,7 @@ h1,h2,h3,p{margin:0}h1,.big{font-family:var(--disp),"Hanken Grotesk",sans-serif;
 .day:disabled{cursor:default}.day:disabled .slot{border-style:dotted}
 .st{display:block;width:100%;height:auto;overflow:visible}.st text{font-family:var(--disp),"Hanken Grotesk",sans-serif;font-weight:var(--dw)}
 .slot .st{position:absolute}
-.n1 .st{inset:0}.n2 .st,.n3 .st,.n4 .st{width:52%}
-.n2 .st:nth-child(1){left:0;top:4%}.n2 .st:nth-child(2){right:0;bottom:4%}
-.n3 .st:nth-child(1),.n4 .st:nth-child(1){left:-3%;top:-3%}.n3 .st:nth-child(2),.n4 .st:nth-child(2){right:-3%;top:-3%}
-.n3 .st:nth-child(3){left:24%;bottom:-3%}.n4 .st:nth-child(3){left:-3%;bottom:-3%}.n4 .st:nth-child(4){right:-3%;bottom:-3%}
+.more{position:absolute;right:-6%;bottom:-2%;min-width:40%;font-size:13px;line-height:1.5;text-align:center;border-radius:99px;background:var(--cink);color:var(--card);padding:0 4px}
 .hit{animation:hit .24s ease-out}.h-calm{animation:calm .35s ease-out}.h-press,.h-splash{animation:press .36s cubic-bezier(.3,.7,.3,1)}@keyframes calm{from{opacity:0}}@keyframes press{0%{transform:scale(1.9) rotate(-9deg);opacity:0}45%{transform:scale(.88);opacity:1}70%{transform:scale(1.04)}100%{transform:none}}
 .spl{transform-origin:50px 50px;animation:spl .6s .14s ease-out both}@keyframes spl{0%{transform:scale(.55);opacity:0}25%{opacity:1}100%{transform:scale(1.28);opacity:0}}
 #card.bump{animation:bump .3s .12s ease-out}@keyframes bump{30%{transform:translateY(3px) scale(.994)}65%{transform:translateY(-1px)}}
@@ -109,6 +106,7 @@ h1,h2,h3,p{margin:0}h1,.big{font-family:var(--disp),"Hanken Grotesk",sans-serif;
 #pl .tg{margin-top:6px}#pl h3{font-size:15px;font-weight:600;margin:18px 0 4px}
 #tray{margin-top:18px}#tray>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}#tray h2{font-size:18px;font-weight:600}
 #inks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ti{position:relative;display:grid}#inks .mi{position:absolute;top:-8px;right:-8px;width:38px;height:38px;min-height:38px;display:grid;place-items:center;padding:0;background:none;box-shadow:none}.mi i{width:24px;height:24px;border-radius:50%;background:var(--acc);color:var(--acc-t);display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg)}#inks .mi .ic{display:block;width:14px;height:14px;stroke-width:3.4}
 #inks button{background:var(--card);color:var(--cink);border-radius:14px;padding:12px 6px 8px;font-size:14px;font-weight:500}
 #inks button:active{opacity:.8}#inks .plus{display:grid;place-items:center;aspect-ratio:1;width:min(100%,60px);margin:0 auto 6px;border-radius:50%;border:1.5px dashed var(--cmute)}#inks .plus .ic{display:block;width:22px;height:22px;stroke-width:2}#inks .st{width:min(100%,60px);margin:0 auto 6px}
 #inks span{display:flex;align-items:center;justify-content:center;gap:4px;min-height:22px}
@@ -404,11 +402,13 @@ Object.assign(ICONS,{kettlebell:STAMPS.legs.gear,ring:STAMPS.pilates.gear,barbel
  sauna:'<path d="M35 28c-8 9 8 13 0 22s8 13 0 22M50 28c-8 9 8 13 0 22s8 13 0 22M65 28c-8 9 8 13 0 22s8 13 0 22"/>',
  target:'<circle cx="50" cy="50" r="25"/><circle cx="50" cy="50" r="13"/><circle class="fl" cx="50" cy="50" r="4"/>'});
 const emblem=(mo,got)=>`<svg class="st emb" viewBox="0 0 100 100" aria-hidden="true"><g fill="${got?'#c2932e':'none'}" stroke="${got?'#c2932e':'var(--mute)'}" stroke-width="2.5" ${got?'':'stroke-dasharray="5 4"'}>${SHAPES.scallop[0]}</g>${got?`<g fill="none" stroke="#fff" stroke-width="1.4">${SHAPES.scallop[1]}</g>`:''}<g style="color:${got?'#fff':'var(--mute)'}" stroke="currentColor" fill="none" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">${MONTHART[+mo.slice(5)-1]}</g></svg>`;
-const stamp=(k,seed='',hit)=>{const t=STAMPS[k],o=lookOf(who),c=inkOf(k),solid=o.finish==='solid',[out,ring]=SHAPES[o.shape==='mixed'?t.shape:o.shape];let h=7;for(const x of k+seed)h=(h*31+x.charCodeAt(0))>>>0;
+const PILE=[[],[[0,0,100]],[[-3,-3,70],[33,33,70]],[[-5,-3,63],[42,1,63],[17,41,63]],[[-5,-5,59],[45,-3,59],[-4,44,59],[46,46,59]],[[-6,-6,55],[51,-5,55],[-5,50,55],[51,51,55],[22.5,22.5,55]],[[-8,0,51],[24.5,-7,51],[57,0,51],[-8,49,51],[24.5,56,51],[57,49,51]]];
+const pile=(l,tag)=>{const n=l.length,p=PILE[Math.min(n,6)];return l.slice(0,n>6?5:6).map((x,i)=>tag(x,i,n>1,`left:${p[i][0]}%;top:${p[i][1]}%;width:${p[i][2]}%`)).join('')+(n>6?`<b class="more">+${n-5}</b>`:'')};
+const stamp=(k,seed='',hit,rim,css)=>{const t=STAMPS[k],o=lookOf(who),c=inkOf(k),solid=o.finish==='solid',[out,ring]=SHAPES[o.shape==='mixed'?t.shape:o.shape];let h=7;for(const x of k+seed)h=(h*31+x.charCodeAt(0))>>>0;
  const rnd=()=>(h=(h*1664525+1013904223)>>>0)/4294967296,worn=seed&&o.wear==='worn',rot=worn?(rnd()*20-10).toFixed(1):0,fg=solid?'var(--card)':c;
  const wear=worn?Array.from({length:20},()=>`<circle cx="${(rnd()*96+2).toFixed(1)}" cy="${(rnd()*96+2).toFixed(1)}" r="${(rnd()*1.2+.4).toFixed(1)}"/>`).join(''):'';
  const spl=hit&&o.fx==='splash'?`<g class="spl" fill="${c}">${Array.from({length:12},(_,i)=>{const a=i*.5236+rnd()*.4,q=46+rnd()*7;return `<circle cx="${(50+q*Math.cos(a)).toFixed(1)}" cy="${(50+q*Math.sin(a)).toFixed(1)}" r="${(1.6+rnd()*3).toFixed(1)}"/>`}).join('')}</g>`:'';
- return `<svg class="st${hit?' hit h-'+o.fx:''}" viewBox="0 0 100 100" aria-hidden="true">${spl}<g transform="rotate(${rot} 50 50)"><g fill="${solid?c:'none'}" stroke="${c}" stroke-width="3">${out}</g><g fill="none" stroke="${fg}" stroke-width="1.2">${ring}</g>${o.icon==='letter'||!t[o.icon]?`<text x="50" y="66" text-anchor="middle" font-size="46" fill="${fg}">${esc([...t.name][0])}</text>`:`<g style="color:${fg}" stroke="currentColor" fill="none" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">${t[o.icon]}</g>`}<g fill="var(--card)">${wear}</g></g></svg>`};
+ return `<svg class="st${hit?' hit h-'+o.fx:''}"${css?` style="${css}"`:''} viewBox="0 0 100 100" aria-hidden="true">${spl}<g transform="rotate(${rot} 50 50)">${rim?`<g fill="var(--card)" stroke="var(--card)" stroke-width="12" stroke-linejoin="round">${out}</g>`:''}<g fill="${solid?c:'none'}" stroke="${c}" stroke-width="3">${out}</g><g fill="none" stroke="${fg}" stroke-width="1.2">${ring}</g>${o.icon==='letter'||!t[o.icon]?`<text x="50" y="66" text-anchor="middle" font-size="46" fill="${fg}">${esc([...t.name][0])}</text>`:`<g style="color:${fg}" stroke="currentColor" fill="none" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">${t[o.icon]}</g>`}<g fill="var(--card)">${wear}</g></g></svg>`};
 
 // ---------- Exercises: "Name*" = dumbbells, weight is per hand ----------
 const GROUPS={arms:{Biceps:['Barbell curl','Dumbbell curl*','Hammer curl*','Incline dumbbell curl*','Preacher curl','Cable curl','Concentration curl*','EZ-bar curl'],
@@ -470,7 +470,9 @@ const cache={};
 try{who=localStorage.getItem('who')==='katie'?'katie':'tanner';Object.assign(cache,JSON.parse(localStorage.getItem('looks')||'{}'))}catch{}
 const lookOf=p=>{const l=(prefs.has(p)?prefs.get(p).look:cache[p])||{},o={...DEFAULT[p]};for(const k in o)if(Object.hasOwn(VALID[k],l[k]))o[k]=l[k];return o};
 const all=()=>[...BASE,...mine],exOf=id=>all().find(e=>e.id===id),off=id=>!!prefs.get(who)?.hide?.[id],trayOff=k=>!!prefs.get(who)?.tray?.[k];
-const stampsOn=(p,d)=>Object.keys(STAMPS).filter(k=>weeks.get(p+'_'+monday(d))?.days?.[d]?.[k]);
+// Stamps on a day in the order they were made. A repeat is saved beside the first one, as legs_2, legs_3
+const keysOn=(p,d)=>Object.entries(weeks.get(p+'_'+monday(d))?.days?.[d]||{}).filter(([k,v])=>v&&Object.hasOwn(STAMPS,k.split('_')[0])).sort((a,b)=>a[1]-b[1]||a[0].localeCompare(b[0])).map(x=>x[0]);
+const stampsOn=(p,d)=>keysOn(p,d).map(k=>k.split('_')[0]),timesOn=(p,d,k)=>stampsOn(p,d).filter(x=>x===k).length;
 const logOf=(p,id)=>Object.entries(lifts.get(p+'_'+id)?.log||{}).filter(([,e])=>e&&/^\d{4}-\d\d-\d\d$/.test(e.d)).map(([k,e])=>({k,d:e.d,w:+e.w||0,r:+e.r||0,s:+e.s||0,m:+e.m||0,mi:+e.mi||0,f:+e.f||0,at:+e.at||0})).sort((a,b)=>b.d.localeCompare(a.d)||b.at-a.at);
 const lb=w=>w?w+' lb':'Bodyweight',FEEL=['','easy','good','hard'];
 // What to show for one entry: the main figure, then the rest
@@ -510,7 +512,7 @@ function drawLook(){const o=lookOf(who),f=document.activeElement?.id;$('l-p').te
 function need(ms){const l=ms.filter(m=>m<since&&!asked.has(m)).sort();if(!l.length||!db)return;l.forEach(m=>asked.add(m));
  db.collection('weeks').where('week','>=',l[0]).where('week','<=',l.at(-1)).get().then(r=>{if(r.metadata?.fromCache)l.forEach(m=>asked.delete(m));for(const x of r.docs)if(!r.metadata?.fromCache||!weeks.has(x.id))weeks.set(x.id,x.data());keep();draw()}).catch(()=>l.forEach(m=>asked.delete(m)))}
 const dayBtn=(d,i)=>{const s=stampsOn(who,d),t=today(),mo=view==='month',g=d>=t?[...new Set(planOn(who,d).map(kindOf))].filter(k=>k&&!s.includes(k)):[],n=s.length+g.length,pl=!n&&d>=t&&planOn(who,d).length;
- return `<button class="day${n?' has':''}" id="d-${i}" data-d="${d}" aria-pressed="${d===day}" ${d>LAST()?'disabled':''} aria-label="${fmt(d,{weekday:'long',month:'long',day:'numeric'})}: ${esc(s.map(k=>STAMPS[k].name).join(', '))||'no stamps'}${g.length?`. Planned: ${esc(g.map(k=>STAMPS[k].name).join(', '))}`:pl?'. Workout planned':''}"><span class="slot${pl?' pln':''} ${n>4?'nx':'n'+n}">${s.slice(0,9).map(k=>stamp(k,who+d,fresh===d+k)).join('')}${g.slice(0,Math.max(0,9-s.length)).map(k=>stamp(k).replace('class="st','class="ghost-st st')).join('')}</span>${mo?at(d).getDate():d===t?'Today':fmt(d,{weekday:'short'})+' '+at(d).getDate()}</button>`};
+ return `<button class="day${n?' has':''}" id="d-${i}" data-d="${d}" aria-pressed="${d===day}" ${d>LAST()?'disabled':''} aria-label="${fmt(d,{weekday:'long',month:'long',day:'numeric'})}: ${esc([...new Set(s)].map(k=>STAMPS[k].name+(timesOn(who,d,k)>1?` ${timesOn(who,d,k)} times`:'')).join(', '))||'no stamps'}${g.length?`. Planned: ${esc(g.map(k=>STAMPS[k].name).join(', '))}`:pl?'. Workout planned':''}"><span class="slot${pl?' pln':''}">${pile([...keysOn(who,d),...g.map(k=>'?'+k)],(x,i,rim,css)=>x[0]==='?'?stamp(x.slice(1),'',false,rim,css).replace('class="st','class="ghost-st st'):stamp(x.split('_')[0],who+d+(x.split('_')[1]||''),fresh===d+x,rim,css))}</span>${mo?at(d).getDate():d===t?'Today':fmt(d,{weekday:'short'})+' '+at(d).getDate()}</button>`};
 const bar1=(label,n,g,c)=>`<div class="one"><span>${label}</span><u><i style="width:${Math.min(100,n/g*100)}%;background:${c}"></i></u><span>${n} of ${g}</span></div>`;
 function drawYear(box,t){const y=day.slice(0,4),tot={};let n=0;need(Array.from({length:54},(_,i)=>plus(monday(y+'-01-01'),i*7)).filter(m=>m<=t));
  put(box,Array.from({length:12},(_,i)=>{const mo=y+'-'+String(i+1).padStart(2,'0'),l=daysOf(mo),pad=(at(l[0]).getDay()+6)%7;let c=0;
@@ -551,18 +553,18 @@ function drawStamps(){
  drawPlan(t);$('tray').hidden=yr||day>t;
  $('tray-t').textContent=day===t?'Stamp today':'Stamp '+fmt(day,{weekday:'short',month:'short',day:'numeric'});
  const on=stampsOn(who,day);
- put($('inks'),Object.entries(STAMPS).filter(([k,s])=>!trayOff(k)&&!s.gone||on.includes(k)).map(([k,s])=>`<button id="ink-${k}" data-k="${k}" aria-pressed="${on.includes(k)}">${stamp(k)}<span>${TICK}${esc(s.name)}</span></button>`).join('')+`<button id="ink-new"><span class="plus">${svg('M12 5v14M5 12h14')}</span><span>New</span></button>`);
- if(f&&/^(d-|ink-)/.test(f)&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true})}
+ put($('inks'),Object.entries(STAMPS).filter(([k,s])=>!trayOff(k)&&!s.gone||on.includes(k)).map(([k,s])=>{const n=on.filter(x=>x===k).length;return `<div class="ti"><button id="ink-${k}" data-k="${k}" aria-pressed="${n>0}" aria-label="Stamp ${esc(s.name)}${n?`, ${n} so far`:''}">${stamp(k)}<span>${n>1?'':TICK}${esc(s.name)}${n>1?` ×${n}`:''}</span></button>${n?`<button class="mi" id="inkx-${k}" data-off="${k}" aria-label="Take ${n>1?'one ':''}${esc(s.name)} off"><i>${svg('M6 12h12')}</i></button>`:''}</div>`}).join('')+`<div class="ti"><button id="ink-new"><span class="plus">${svg('M12 5v14M5 12h14')}</span><span>New</span></button></div>`);
+ if(f&&/^(d-|inkx?-)/.test(f)&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true})}
 // Stamp sound: a soft thump, made on the spot. It mixes with music that is already playing.
 let ac;function thud(){try{if(navigator.audioSession)navigator.audioSession.type='ambient';ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume?.();const t=ac.currentTime+.09,o=ac.createOscillator(),g=ac.createGain(),n=ac.createBufferSource(),f=ac.createBiquadFilter(),ng=ac.createGain(),b=ac.createBuffer(1,ac.sampleRate*.06,ac.sampleRate),x=b.getChannelData(0);
  for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**2;o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(52,t+.11);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.17);
  n.buffer=b;f.type='lowpass';f.frequency.value=1500;ng.gain.value=.3;o.connect(g).connect(ac.destination);n.connect(f).connect(ng).connect(ac.destination);o.start(t);o.stop(t+.2);n.start(t)}catch{}}
 async function setStamp(p,d,k,on){const m=monday(d),mo=d.slice(0,7),id=p+'_'+m,t=on?Date.now():null,now=m===monday(today()),c=chOf(p,mo);
- if(stampsOn(p,d).includes(k)===on)return;
+ const n=timesOn(p,d,k),key=on?(n?k+'_'+(n+1):k):(n>1?k+'_'+n:k);if(!on&&!n)return;if(on&&n>=5)return toast(`${STAMPS[k].name} is on there 5 times already`);
  const goal=on&&countOf(p,m)===goalOf(p,m)-1,done=on&&c&&(c.k==='any'||c.k===k)&&chCount(p,mo,c.k)===c.n-1;
- if(on){const lk=lookOf(p);if(lk.snd==='on')thud();if(lk.fx!=='calm'&&tab==='stamps'){bump=true;setTimeout(()=>{bump=false;$('card').classList.remove('bump')},460)}fresh=d+k;wonNow=goal;setTimeout(()=>{fresh='';wonNow=false},700)}
- try{await merge('weeks/'+id,{who:p,week:m,days:{[d]:{[k]:t}},...(now?{goal:goalNow(p)}:{})});
-  if(m<since){const w=weeks.get(id)||{};weeks.set(id,{...w,who:p,week:m,days:{...w.days,[d]:{...w.days?.[d],[k]:t}}});keep();draw()}
+ if(on){const lk=lookOf(p);if(lk.snd==='on')thud();if(lk.fx!=='calm'&&tab==='stamps'){bump=true;setTimeout(()=>{bump=false;$('card').classList.remove('bump')},460)}fresh=d+key;wonNow=goal;setTimeout(()=>{fresh='';wonNow=false},700)}
+ try{await merge('weeks/'+id,{who:p,week:m,days:{[d]:{[key]:t}},...(now?{goal:goalNow(p)}:{})});
+  if(m<since){const w=weeks.get(id)||{};weeks.set(id,{...w,who:p,week:m,days:{...w.days,[d]:{...w.days?.[d],[key]:t}}});keep();draw()}
   if(done)party(`${fmt(d,{month:'long'})} challenge done`,NAMES[p],emblem(mo,true),`${c.n} ${c.k==='any'?'':STAMPS[c.k].name+' '}stamps this month. This one is yours to keep.`);
   else if(goal)toast('Weekly goal met')}catch(e){fresh='';wonNow=false;toast(why(e))}}
 function step(n){const t=today();if($(n<0?'prev':'next').disabled)return false;let d;
@@ -679,7 +681,7 @@ pick('pl-w','button',b=>{plWho=b.dataset.p;drawPl()});
 pick('pl-l','button',async b=>{const{w,s}=b.dataset,only=w&&works.get(w)?.only;try{await planSet('p'+Date.now().toString(36),{...(w?{w}:{s}),who:w?only||plWho:who,at:Date.now()});$('pl').close()}catch(e){$('pl-e').textContent=why(e);$('pl-e').hidden=false}});
 pick('plans','button',async b=>{if(b.dataset.go){tab='work';open=b.dataset.go;draw();return scrollTo(0,0)}
  const id=b.dataset.un,{id:_,...old}=planOn(who,day).find(e=>e.id===id)||{},d=day;try{await planSet(id,null);toast('Taken off the plan','Undo',()=>merge('plans/'+monday(d),{week:monday(d),days:{[d]:{[id]:old}}}).catch(e=>toast(why(e))))}catch(e){toast(why(e))}});
-pick('inks','button',b=>b.id==='ink-new'?openMake():setStamp(who,day,b.dataset.k,b.getAttribute('aria-pressed')!=='true'));
+pick('inks','button',b=>b.id==='ink-new'?openMake():b.dataset.off?setStamp(who,day,b.dataset.off,false):setStamp(who,day,b.dataset.k,true));
 pick('region','button',b=>{region=b.dataset.r;muscle='All';$('q').value='';draw();$('chips').scrollLeft=0});
 pick('chips','button',b=>{muscle=b.dataset.g;$('q').value='';draw()});
 on('q','input',drawLifts);on('edit','click',()=>{editing=!editing;draw()});
