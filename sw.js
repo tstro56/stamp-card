@@ -1,7 +1,7 @@
 // Keeps a whole copy of the app on the device, so it opens fast and without signal.
 // Raise the number when any file changes. The new copy is fetched complete before it replaces the old one.
 // Saved data is handled by Firestore, not here.
-const V = 'stamp-card-12';
+const V = 'stamp-card-13';
 const FILES = ['./', 'classic.html', 'store.js', 'manifest.webmanifest', 'logo-192.png', 'logo-512.png', 'fonts/caprasimo.woff2', 'fonts/instrument-sans.woff2', 'fonts/big-shoulders.woff2', 'fonts/barlow-500.woff2', 'fonts/barlow-700.woff2', 'fonts/jost.woff2'];
 self.addEventListener('install', (e) => e.waitUntil((async () => {
   const c = await caches.open(V);

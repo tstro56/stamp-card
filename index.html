@@ -140,6 +140,10 @@ h1,h2,h3,p{margin:0}h1,.big,.dh h2,#pb h2{font-family:var(--disp),var(--body),sa
 #empty p{color:var(--soft);margin:8px 0 4px}#empty .big{font-size:var(--h2)}
 .back{display:flex;align-items:center;gap:4px;color:var(--soft);margin:-8px 0 8px -6px}#wd .hd{align-items:flex-end;margin-bottom:0}.wa{display:flex;gap:16px;flex:none}.wa .lk{padding:0}
 
+/* Folders */
+#folds .nf{color:var(--acc);font-weight:700}
+.ck{display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px;align-items:center;width:100%;min-height:56px;text-align:left;border-top:1px solid var(--line);font-weight:var(--mw)}.ck small{display:block;font-size:15px;font-weight:500;color:var(--mute)}.ck i{width:28px;height:28px;border:2px solid var(--on);border-radius:min(var(--r),8px);display:grid;place-items:center}.ck .ic{width:18px;height:18px;stroke-width:3.4;visibility:hidden}.ck[aria-pressed=true] i{background:var(--on);color:var(--panel)}.ck[aria-pressed=true] .ic{visibility:visible}
+
 /* Bottom bar */
 #nav{position:fixed;inset:auto 0 0;padding:4px 16px calc(4px + env(safe-area-inset-bottom,0px));z-index:2;background:var(--bg);border-top:2px solid var(--on)}
 #nav .seg{width:min(100%,560px);margin:auto}#nav button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:56px;font-size:15px;line-height:1.1}#nav button::after{display:none}#nav .ic{width:25px;height:25px}#nav [aria-current=page]{color:var(--acc)}
@@ -274,7 +278,7 @@ input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appear
   <div class="dh"><h2 id="b-t">New workout</h2><button class="sq x" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <label class="f" style="margin-top:14px">Name<input class="in" id="b-n" maxlength="40" placeholder="Leg day, Monday push" autocomplete="off"></label>
   <p class="f" style="margin:14px 0 4px">Who sees it</p><div class="seg" id="b-only" role="group" aria-label="Who sees it"></div>
-  <label class="f" style="margin-top:14px">Folder<input class="in" id="b-f" maxlength="24" placeholder="None" autocomplete="off"></label><div class="tg" id="b-fs" style="margin-top:8px"></div>
+  <p class="f" style="margin:16px 0 8px">Folder</p><div class="tg" id="b-fs" role="group" aria-label="Folder"></div><label class="f" id="b-fl" style="margin-top:12px" hidden>New folder name<input class="in" id="b-f" maxlength="24" autocomplete="off"></label>
   <div id="picked"></div>
   <h3>Add exercises</h3>
   <input class="q" id="b-q" type="search" placeholder="Search exercises" aria-label="Search exercises to add" autocomplete="off">
@@ -283,6 +287,16 @@ input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appear
   <button class="ghost" id="b-own">Add your own exercise</button>
   <button class="ghost" id="b-del">Delete this workout</button>
   <div id="b-foot"><p class="err" id="b-e" role="alert" hidden></p><button class="go" id="b-go">Save workout</button></div>
+</dialog>
+
+<dialog id="fdr" aria-labelledby="fd-t">
+  <div class="dh"><div><h2 id="fd-t">New folder</h2><p>Shared by both of you.</p></div><button class="sq x" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <label class="f" style="margin-top:14px">Name<input class="in" id="fd-n" maxlength="24" placeholder="Arms, Upper body" autocomplete="off"></label>
+  <h3 id="fd-h">Workouts in this folder</h3>
+  <div id="fd-l"></div>
+  <p class="err" id="fd-e" role="alert" hidden></p>
+  <button class="go" id="fd-go">Save folder</button>
+  <button class="ghost" id="fd-del">Delete this folder</button>
 </dialog>
 
 <dialog id="add" aria-labelledby="a-t">
@@ -672,18 +686,23 @@ const putLog=(id,k,v)=>merge('lifts/'+lp+'_'+id,{who:lp,ex:id,log:{[k]:v}});
 
 // ---------- Workouts (shared by both; weights stay separate) ----------
 const todayEx=(id,w)=>{const m=swaps.get(today())?.m?.[id]||{};return(w?.ex||[]).map(o=>({o,e:exOf(m[o]||o)||exOf(o)})).filter(x=>x.e)};
-const folds=()=>[...new Set([...works.values()].filter(seen4).map(w=>String(w.folder||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+// Folders: each person's prefs hold the folders they made, renamed or deleted; the newest change to a folder wins, so the list is shared.
+const lc=x=>String(x||'').trim().toLowerCase(),BASEF=[['arms',{n:'Arms',at:0}],['legs',{n:'Legs',at:0}]];
+const fMap=()=>{const m=new Map(BASEF);for(const p of prefs.values())for(const[k,v]of Object.entries(p?.folders||{}))if(v&&typeof v.n==='string'&&(+v.at||0)>(m.get(k)?.at??-1))m.set(k,{n:v.n.trim(),at:+v.at||0,gone:!!v.gone});return m};
+const folds=()=>{const o=new Map();for(const v of fMap().values())if(!v.gone&&v.n&&!o.has(lc(v.n)))o.set(lc(v.n),v.n);for(const w of works.values())if(seen4(w)&&lc(w.folder)&&!o.has(lc(w.folder)))o.set(lc(w.folder),String(w.folder).trim());return[...o.values()].sort((a,b)=>a.localeCompare(b))};
+const putFold=(name,v)=>{const ids=[...fMap()].filter(([,x])=>lc(x.n)===lc(name)&&!x.gone).map(x=>x[0]),at=Date.now();if(!ids.length&&!v.gone)ids.push('f'+at.toString(36));return ids.length?merge('prefs/'+who,{folders:Object.fromEntries(ids.map(i=>[i,{n:name,gone:false,...v,at}]))}):null};
 function drawWorks(){
  let w=open&&works.get(open);if(w&&!seen4(w))w=open=null;$('wl').hidden=!!w;$('wd').hidden=!w;
  if(w){const l=todayEx(open,w),pp=w.only?[w.only]:PP;
   put($('wd'),`<button class="back" id="w-back">${svg('M15 5l-7 7 7 7')}Workouts</button><div class="hd"><h1>${esc(w.name)}</h1><div class="wa"><button class="lk" id="w-edit">Edit</button><button class="lk" id="w-copy">Copy</button></div></div>${l.length?cols(pp)+l.map(({o,e})=>row(e,pp,e.id!==o?`<small>In for ${esc(exOf(o)?.name)} today</small>`:'',o)).join('')+'<p class="none">Tap a weight to change it.</p>':'<p class="none">No exercises yet. Tap Edit to add some.</p>'}`);return}
- const l=[...works].filter(([,w])=>seen4(w)).sort((a,b)=>(+a[1].at||0)-(+b[1].at||0)),fs=folds(),fo=w=>String(w.folder||'').trim();$('new').hidden=!l.length;if(fold&&!fs.includes(fold))fold='';
- $('folds').hidden=!fs.length;put($('folds'),['',...fs].map(f=>`<button data-fo="${esc(f)}" aria-pressed="${f===fold}">${esc(f)||'All'}</button>`).join(''));
+ const l=[...works].filter(([,w])=>seen4(w)).sort((a,b)=>(+a[1].at||0)-(+b[1].at||0)),fs=folds(),fo=w=>fs.find(f=>lc(f)===lc(w.folder))||'';$('new').hidden=!l.length;if(fold&&!fs.includes(fold))fold='';
+ put($('folds'),['',...fs].map(f=>`<button data-fo="${esc(f)}" aria-pressed="${f===fold}">${esc(f)||'All'}</button>`).join('')+'<button class="nf" id="fold-new">New folder</button>');
  const one=([id,w])=>{const x=workEx(w);return `<button class="wo" data-w="${esc(id)}">${face(kindOf({w:id}))}<span><span class="big">${esc(w.name)}</span><p>${w.only?`Just ${NAMES[w.only]}. `:''}${x.length?x.map(e=>esc(e.name)).join(', '):'No exercises yet'}</p></span></button>`};
- put($('works'),(!fs.length?l.map(one).join(''):fold?l.filter(([,w])=>fo(w)===fold).map(one).join(''):[...fs,''].map(f=>{const x=l.filter(([,w])=>fo(w)===f);return x.length?`<h2 class="fh">${f?esc(f):'No folder'}</h2>`+x.map(one).join(''):''}).join(''))||'<div id="empty"><h2 class="big">Build your first workout</h2><p>Name it, pick the exercises and put them in order. It shows up for both of you unless you keep it to your side.</p><button class="go" id="first">New workout</button></div>')}
-function openBuild(d){draft=d;bm='All';$('b-t').textContent=d.id?'Edit workout':'New workout';$('b-n').value=d.name;$('b-f').value=d.folder||'';$('b-q').value='';$('b-e').hidden=true;$('b-del').hidden=!d.id;draftWas=draftKey();drawBuild();if(!$('build').open)$('build').showModal();$('build').scrollTop=0}
+ const inF=l.filter(([,w])=>fo(w)===fold),none=!l.some(([,w])=>fo(w));
+ put($('works'),(fold?`<div class="gh"><h2>${esc(fold)}</h2><button class="lk" id="fold-ed">Edit folder</button></div>`+(inF.map(one).join('')||`<p class="none">No workouts in ${esc(fold)} yet.</p>`+(l.length?'<button class="go" id="fold-in">Choose workouts</button>':'')+`<button class="ghost" id="fold-wo">New ${esc(fold)} workout</button>`):none?l.map(one).join(''):[...fs,''].map(f=>{const x=l.filter(([,w])=>fo(w)===f);return x.length?`<h2 class="fh">${f?esc(f):'No folder'}</h2>`+x.map(one).join(''):''}).join(''))||'<div id="empty"><h2 class="big">Build your first workout</h2><p>Name it, pick the exercises and put them in order. It shows up for both of you unless you keep it to your side.</p><button class="go" id="first">New workout</button></div>')}
+function openBuild(d){draft=d;bm='All';$('b-t').textContent=d.id?'Edit workout':'New workout';$('b-n').value=d.name;$('b-f').value='';$('b-fl').hidden=true;$('b-q').value='';$('b-e').hidden=true;$('b-del').hidden=!d.id;draftWas=draftKey();drawBuild();if(!$('build').open)$('build').showModal();$('build').scrollTop=0}
 function drawBuild(){
- put($('b-fs'),[...new Set([...folds(),'Push','Pull','Legs'])].slice(0,8).map(f=>`<button data-f="${esc(f)}" aria-pressed="${(draft.folder||'').trim()===f}">${esc(f)}</button>`).join(''));
+ put($('b-fs'),['',...folds()].map(f=>`<button data-f="${esc(f)}" aria-pressed="${$('b-fl').hidden&&lc(draft.folder)===lc(f)}">${esc(f)||'None'}</button>`).join('')+`<button data-nf="1" aria-pressed="${!$('b-fl').hidden}">New folder</button>`);
  put($('b-only'),[['','Both of you'],[draft.only||who,'Just '+NAMES[draft.only||who]]].map(([k,n])=>`<button data-o="${k}" aria-pressed="${(draft.only||'')===k}">${n}</button>`).join(''));
  const l=draft.ex.map(exOf);
  $('picked').innerHTML=l.length?`<h3>In this workout</h3>`+l.map((e,i)=>e?`<div class="pk"><span>${esc(e.name)}</span><button data-up="${i}" ${i?'':'disabled'} aria-label="Move ${esc(e.name)} up">${svg('M6 15l6-6 6 6')}</button><button data-dn="${i}" ${i<l.length-1?'':'disabled'} aria-label="Move ${esc(e.name)} down">${svg('M6 9l6 6 6-6')}</button><button data-cut="${i}" aria-label="Take out ${esc(e.name)}">${CROSS}</button></div>`:'').join(''):'';
@@ -795,17 +814,27 @@ on('k-go','click',async()=>{const bad=t=>{$('k-e').textContent=t;$('k-e').hidden
  try{await putSt(id,{by:ownSt.get(id)?.by??who,name,icon:mk.icon,color:mk.color,shape:mk.shape,at:ownSt.get(id)?.at||Date.now()});$('make').close()}catch(e){bad(why(e))}$('k-go').disabled=false});
 on('k-del','click',async()=>{const id=mk.id,old={...ownSt.get(id)};try{await putSt(id,{...old,gone:true});$('make').close();$('look').close();toast(`${old.name} removed. Past days keep it.`,'Undo',async()=>{try{await putSt(id,old)}catch(e){toast(why(e))}})}catch(e){$('k-e').textContent=why(e);$('k-e').hidden=false}});
 // workouts
-const fresh0=()=>openBuild({id:null,name:'',ex:[]});
-on('new','click',fresh0);pick('works','button',b=>{if(b.id==='first')return fresh0();open=b.dataset.w;draw();scrollTo(0,0)});
+const fresh0=()=>openBuild({id:null,name:'',ex:[],folder:fold});
+on('new','click',fresh0);pick('works','button',b=>{if(b.id==='first'||b.id==='fold-wo')return fresh0();if(b.id==='fold-ed'||b.id==='fold-in')return openFold(fold);open=b.dataset.w;draw();scrollTo(0,0)});
 pick('wd','button',b=>{if(b.id==='w-back'){open=null;draw()}else if(b.id==='w-edit'||b.id==='w-copy'){const w=works.get(open),cp=b.id==='w-copy';openBuild({id:cp?null:open,name:cp?(w.name+' copy').slice(0,40):String(w.name),ex:[...w.ex||[]],only:w.only||'',folder:w.folder||''});if(cp)$('b-t').textContent='Copy workout'}else openEx(b.dataset.ex,{w:open,o:b.closest('.lr').dataset.o},b.dataset.p||works.get(open)?.only)});
-pick('b-only','button',b=>{draft.only=b.dataset.o;drawBuild()});on('b-f','input',()=>{draft.folder=$('b-f').value;drawBuild()});pick('b-fs','button',b=>{draft.folder=draft.folder===b.dataset.f?'':b.dataset.f;$('b-f').value=draft.folder;drawBuild()});pick('folds','button',b=>{fold=b.dataset.fo;draw()});on('b-n','input',()=>draft.name=$('b-n').value);on('b-q','input',drawBuild);
+pick('b-only','button',b=>{draft.only=b.dataset.o;drawBuild()});on('b-f','input',()=>{draft.folder=$('b-f').value;drawBuild()});pick('b-fs','button',b=>{const n='nf'in b.dataset;$('b-fl').hidden=!n;$('b-f').value='';draft.folder=n?'':b.dataset.f;drawBuild();if(n)$('b-f').focus()});pick('folds','button',b=>{if(b.id==='fold-new')return openFold('');fold=b.dataset.fo;draw()});
+let fd={was:'',ids:new Set()};const allW=()=>[...works].filter(([,w])=>seen4(w)).sort((a,b)=>(+a[1].at||0)-(+b[1].at||0));
+function openFold(f){fd={was:f,ids:new Set(f?allW().filter(([,w])=>lc(w.folder)===lc(f)).map(x=>x[0]):[])};$('fd-t').textContent=f?'Edit folder':'New folder';$('fd-n').value=f;$('fd-e').hidden=true;$('fd-del').hidden=!f;drawFold();$('fdr').showModal();$('fdr').scrollTop=0}
+function drawFold(){const l=allW();$('fd-h').hidden=!l.length;put($('fd-l'),l.map(([id,w])=>`<button class="ck" data-w="${esc(id)}" aria-pressed="${fd.ids.has(id)}"><i>${svg('M5 12.5l4.5 4.5L19 7.5')}</i><span>${esc(w.name)}${lc(w.folder)&&lc(w.folder)!==lc(fd.was)?`<small>In ${esc(w.folder)} now</small>`:''}</span></button>`).join(''))}
+pick('fd-l','button',b=>{const i=b.dataset.w;fd.ids.has(i)?fd.ids.delete(i):fd.ids.add(i);drawFold()});
+const saveF=async f=>{$('fd-e').hidden=true;$('fd-go').disabled=$('fd-del').disabled=true;try{if(!db||!live.has('workouts'))throw{code:'offline'};await f();$('fdr').close();draw()}catch(e){$('fd-e').textContent=why(e);$('fd-e').hidden=false}$('fd-go').disabled=$('fd-del').disabled=false};
+on('fd-go','click',()=>{const n=$('fd-n').value.trim(),bad=t=>{$('fd-e').textContent=t;$('fd-e').hidden=false};if(!n)return bad('Give the folder a name.');if(lc(n)!==lc(fd.was)&&folds().some(f=>lc(f)===lc(n)))return bad(`You already have a folder called ${n}.`);
+ saveF(async()=>{const ch=[];for(const[id,w]of works){const mine=lc(fd.was)&&lc(w.folder)===lc(fd.was),to=seen4(w)?fd.ids.has(id)?n:mine?'':null:mine?n:null;if(to!==null&&to!==String(w.folder||''))ch.push(['workouts/'+id,{folder:to}])}
+  if(n!==fd.was)await(fd.was&&[...fMap().values()].some(x=>!x.gone&&lc(x.n)===lc(fd.was))?putFold(fd.was,{n}):putFold(n,{}));await Promise.all(ch.map(c=>merge(...c)));fold=n})});
+on('fd-del','click',()=>saveF(async()=>{const f=fd.was,ids=[...works].filter(([,w])=>lc(w.folder)===lc(f)).map(x=>x[0]);await putFold(f,{gone:true});await Promise.all(ids.map(i=>merge('workouts/'+i,{folder:''})));fold='';toast(`${f} folder deleted. Its workouts are still here.`,'Undo',()=>Promise.all([putFold(f,{}),...ids.map(i=>merge('workouts/'+i,{folder:f}))]).catch(e=>toast(why(e))))}));
+on('b-n','input',()=>draft.name=$('b-n').value);on('b-q','input',drawBuild);
 pick('b-chips','button',b=>{bm=b.dataset.g;$('b-q').value='';drawBuild()});
 pick('b-list','[data-add]',b=>{draft.ex.push(b.dataset.add);drawBuild()});
 pick('picked','button',b=>{const{up,dn,cut}=b.dataset,x=draft.ex;if(cut)x.splice(cut,1);else{const i=+(up??dn),j=up?i-1:i+1;[x[i],x[j]]=[x[j],x[i]]}drawBuild()});
 on('b-go','click',async()=>{const bad=t=>{$('b-e').textContent=t;$('b-e').hidden=false},name=draft.name.trim();
- if(!name)return bad('Give the workout a name.');if(!draft.ex.length)return bad('Add at least one exercise.');
+ if(!name)return bad('Give the workout a name.');if(!draft.ex.length)return bad('Add at least one exercise.');if(!$('b-fl').hidden&&!lc(draft.folder))return bad('Name the new folder, or choose None.');
  const id=draft.id||'w'+Date.now().toString(36);$('b-go').disabled=true;
- try{if(!db||(draft.id&&!live.has('workouts')))throw{code:'offline'};await db.doc('workouts/'+id).set({name,ex:[...draft.ex],only:draft.only||'',folder:(draft.folder||'').trim(),at:works.get(id)?.at||Date.now()});open=id;draftWas='';$('build').close();draw();scrollTo(0,0)}catch(e){bad(why(e))}$('b-go').disabled=false});
+ try{if(!db||(draft.id&&!live.has('workouts')))throw{code:'offline'};await db.doc('workouts/'+id).set({name,ex:[...draft.ex],only:draft.only||'',folder:(draft.folder||'').trim(),at:works.get(id)?.at||Date.now()});if(!$('b-fl').hidden&&!folds().some(f=>lc(f)===lc(draft.folder)&&[...fMap().values()].some(x=>!x.gone&&lc(x.n)===lc(f))))await putFold(draft.folder.trim(),{});open=id;draftWas='';$('build').close();draw();scrollTo(0,0)}catch(e){bad(why(e))}$('b-go').disabled=false});
 on('b-del','click',async()=>{const id=draft.id,old={...works.get(id)};try{if(!db)throw{code:'offline'};await db.doc('workouts/'+id).delete();works.delete(id);keep();open=null;draftWas='';$('build').close();draw();toast(`${old.name} deleted`,'Undo',()=>db.doc('workouts/'+id).set(old).catch(e=>toast(why(e))))}catch(e){$('b-e').textContent=why(e);$('b-e').hidden=false}});
 // rename
 let renId=null;
