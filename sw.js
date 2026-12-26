@@ -1,8 +1,8 @@
 // Keeps a whole copy of the app on the device, so it opens fast and without signal.
 // Raise the number when any file changes. The new copy is fetched complete before it replaces the old one.
 // Saved data is handled by Firestore, not here.
-const V = 'stamp-card-11';
-const FILES = ['./', 'store.js', 'manifest.webmanifest', 'logo-192.png', 'logo-512.png'];
+const V = 'stamp-card-12';
+const FILES = ['./', 'classic.html', 'store.js', 'manifest.webmanifest', 'logo-192.png', 'logo-512.png', 'fonts/caprasimo.woff2', 'fonts/instrument-sans.woff2', 'fonts/big-shoulders.woff2', 'fonts/barlow-500.woff2', 'fonts/barlow-700.woff2', 'fonts/jost.woff2'];
 self.addEventListener('install', (e) => e.waitUntil((async () => {
   const c = await caches.open(V);
   await Promise.all(FILES.map(async (f) => {
@@ -24,7 +24,7 @@ self.addEventListener('fetch', (e) => {
   e.respondWith((async () => {
     if (own) {
       const c = await caches.open(V);
-      return (await c.match(e.request.mode === 'navigate' ? './' : e.request, { ignoreSearch: true })) || fetch(e.request);
+      return (await c.match(e.request.mode === 'navigate' ? (u.pathname.endsWith('/classic.html') ? 'classic.html' : './') : e.request, { ignoreSearch: true })) || fetch(e.request);
     }
     const c = await caches.open('stamp-card-fonts');
     const kept = await c.match(e.request);
