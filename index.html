@@ -30,7 +30,7 @@
 [data-st=bold]{--disp:"Big Shoulders";--dw:850;--body:Barlow;--h1:58px;--nm:36px;--num:38px;--h2:31px;--lh:.92;--ls:-.005em;--r:0px;--fs:17px}
 [data-st=quiet]{--disp:Jost;--dw:400;--body:Jost;--h1:38px;--nm:25px;--num:28px;--h2:23px;--lh:1.08;--ls:-.02em;--r:14px;--fs:17px;--mw:500}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--on);font:500 var(--fs)/1.4 var(--body),system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+body{margin:0;background:var(--bg);color:var(--on);font:500 var(--fs)/1.4 var(--body),system-ui,sans-serif;overflow-x:clip;min-height:100vh;min-height:100dvh;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 button,input,select{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer;min-height:44px;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -140,6 +140,18 @@ h1,h2,h3,p{margin:0}h1,.big,.dh h2,#pb h2{font-family:var(--disp),var(--body),sa
 #empty p{color:var(--soft);margin:8px 0 4px}#empty .big{font-size:var(--h2)}
 .back{display:flex;align-items:center;gap:4px;color:var(--soft);margin:-8px 0 8px -6px}#wd .hd{align-items:flex-end;margin-bottom:0}.wa{display:flex;gap:16px;flex:none}.wa .lk{padding:0}
 
+/* Touch: answer the press at once, and don't act like a page */
+html{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{transition:transform .14s cubic-bezier(.23,1,.32,1),opacity .14s ease}
+:is(.go,.ghost,.lk,.sq,.chips button,.tg button,.seg button,#who button,.sty button,.sw button,#toast button,#inks button,#k-ic button,#k-co button):active{transform:scale(.96)}
+:is(.wo,.ex,.lr button,.ck,.pi button,.h button,.pk button,#tod,#ch,#s-who button,.back):active{opacity:.5}
+/* Panels slide up from the bottom edge and leave the same way */
+#scrim{position:fixed;inset:0;z-index:40;pointer-events:none;background:color-mix(in srgb,var(--on) 20%,#0009);opacity:0}
+dialog.out:not([open]){display:block;position:fixed;inset:0;height:fit-content;margin:auto auto 0;z-index:41;pointer-events:none}#build.out:not([open]){height:92vh;height:92dvh}
+/* Worst cases: long names wrap, long numbers step down a size */
+#stepr label.lg :is(#w,#roll){font-size:calc(var(--h1)*1.25);height:1.05em;margin-block:.27em}#stepr label.lg #roll{margin:0;top:.27em}.lr .nm{padding-block:9px}.nb b.lg{font-size:calc(var(--num)*.76)}#s-who b.lg{font-size:calc(var(--h1)*.8)}.ck span,.dh h2,.wo p,.pi .go2,.pk span,#tod .big,.gh h2,.fh{overflow-wrap:anywhere}
+@media(max-width:350px){#cmp th{white-space:normal;padding-left:6px}#cmp td{padding-left:6px}}
 /* Folders */
 #folds .nf{color:var(--acc);font-weight:700}
 .ck{display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px;align-items:center;width:100%;min-height:56px;text-align:left;border-top:1px solid var(--line);font-weight:var(--mw)}.ck small{display:block;font-size:15px;font-weight:500;color:var(--mute)}.ck i{width:28px;height:28px;border:2px solid var(--on);border-radius:min(var(--r),8px);display:grid;place-items:center}.ck .ic{width:18px;height:18px;stroke-width:3.4;visibility:hidden}.ck[aria-pressed=true] i{background:var(--on);color:var(--panel)}.ck[aria-pressed=true] .ic{visibility:visible}
@@ -152,10 +164,10 @@ h1,h2,h3,p{margin:0}h1,.big,.dh h2,#pb h2{font-family:var(--disp),var(--body),sa
 #toast span{padding-block:6px}#toast:has(button[hidden]){padding-right:18px}#toast button{padding:0 14px;border-radius:var(--r);background:var(--bg);color:var(--on);font-weight:700;white-space:nowrap}
 
 /* Panels */
-dialog{border:0;color:var(--on);background:var(--panel);width:min(100%,560px);max-width:none;margin:auto auto 0;border-radius:calc(var(--r)*1.6) calc(var(--r)*1.6) 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow-y:auto;overscroll-behavior:contain}
+dialog{border:0;color:var(--on);background:var(--panel);width:min(100%,560px);max-width:none;margin:auto auto 0;border-radius:calc(var(--r)*1.6) calc(var(--r)*1.6) 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom,0px));max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain}
 dialog .seg button,dialog .tg button,dialog .chips button{color:var(--mute)}dialog .seg [aria-pressed=true]{color:var(--on)}[data-st=bold] dialog .seg [aria-pressed=true]{color:var(--acc-t)}dialog .tg [aria-pressed=true],dialog .chips [aria-pressed=true]{color:var(--bg)}
 @media(min-width:640px){dialog{margin:auto}#look{margin-bottom:0}}
-@media(max-width:639px){dialog:not(#pb)::before{content:"";display:block;width:40px;height:4px;border-radius:4px;background:var(--line);margin:-12px auto 12px}dialog.pull{transition:none}dialog.back{transition:transform .24s cubic-bezier(.2,.8,.3,1)}}
+@media(max-width:639px){dialog:not(#pb)::before{content:"";display:block;width:40px;height:4px;border-radius:4px;background:var(--line);margin:-12px auto 12px}dialog.pull{transition:none}dialog.back{transition:transform .3s cubic-bezier(.32,.72,0,1)}}
 dialog::backdrop{background:color-mix(in srgb,var(--on) 20%,#0009)}
 .dh{display:flex;justify-content:space-between;align-items:start;gap:12px}.dh h2{font-size:calc(var(--h1)*.8)}.dh p{color:var(--mute);margin-top:5px}.x{margin:-8px -10px 0 0}
 dialog h3{font-size:inherit;font-weight:700;margin:22px 0 8px}
@@ -181,7 +193,7 @@ input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appear
 #plot{width:100%;height:180px;touch-action:pan-y}#plot text{font-size:14px;fill:var(--mute)}#plot .v{fill:var(--on);font-weight:700;font-size:16px}
 .h{display:grid;grid-template-columns:64px minmax(0,1fr) 44px;align-items:center;gap:8px;color:var(--mute);border-top:1px solid var(--line)}.h .ed{display:flex;width:100%;min-height:48px;justify-content:space-between;align-items:center;gap:10px;color:var(--on);text-align:left}.h .ed span{color:var(--mute);font-size:15px;text-align:right}.h.now{background:var(--field)}.h>button{display:grid;place-items:center}.h .ic{width:18px;height:18px}.h b{font-weight:700;white-space:nowrap}
 /* Builder, goal, maker, look */
-#build{height:92vh;padding-bottom:0}.pk{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px 44px;align-items:center;border-top:1px solid var(--line);min-height:54px;font-weight:var(--mw)}.pk button{display:grid;place-items:center;color:var(--mute)}.pk button:disabled{opacity:.3}#build .chips{margin-top:10px}#b-foot{position:sticky;bottom:0;background:var(--panel);padding:2px 0 calc(16px + env(safe-area-inset-bottom,0px));margin-top:12px}#b-foot .go{margin-top:8px}
+#build{height:92vh;height:92dvh;padding-bottom:0}.pk{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px 44px;align-items:center;border-top:1px solid var(--line);min-height:54px;font-weight:var(--mw)}.pk button{display:grid;place-items:center;color:var(--mute)}.pk button:disabled{opacity:.3}#build .chips{margin-top:10px}#b-foot{position:sticky;bottom:0;background:var(--panel);padding:2px 0 calc(16px + env(safe-area-inset-bottom,0px));margin-top:12px}#b-foot .go{margin-top:8px}
 .tg{display:flex;flex-wrap:wrap;gap:6px}.tg button{border:1.5px solid var(--line)}
 #goal{text-align:center}#goal .dh,#g-kl{text-align:left}#g-n{font-size:calc(var(--h1)*1.9);display:block}#g-row{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;margin:22px 0 0;color:var(--mute)}#g-n{color:var(--on)}#g-row button{color:var(--on)}
 #k-top{display:grid;grid-template-columns:86px minmax(0,1fr);gap:16px;align-items:center;margin-top:14px}#k-pre{background:var(--card);padding:6px;border-radius:var(--r)}#k-ic{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}#k-ic button{padding:4px;display:grid;place-items:center;border-radius:var(--r)}#k-ic svg{width:100%;max-width:48px}#k-ic [aria-pressed=true]{background:var(--on);color:var(--bg)}#k-co{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}#k-co button{height:44px;border-radius:var(--r)}#k-co [aria-pressed=true]{box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--on)}
@@ -238,7 +250,7 @@ input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appear
 
 <main class="wrap" id="v-lift" hidden>
   <div class="hd"><h1>Weights</h1><button class="lk" id="edit" aria-pressed="false">Edit list</button></div>
-  <input class="q" id="q" type="search" placeholder="Search exercises" aria-label="Search exercises" autocomplete="off">
+  <input class="q" id="q" type="search" enterkeyhint="search" placeholder="Search exercises" aria-label="Search exercises" autocomplete="off">
   <div class="chips" id="region" role="group" aria-label="Which exercises" style="margin-top:10px"><button data-r="ours" id="r-ours">Ours</button><button data-r="arms" id="r-arms">Arms</button><button data-r="legs" id="r-legs">Legs</button><button data-r="core" id="r-core">Core</button><button data-r="cardio" id="r-cardio">Cardio</button><button data-r="pilates" id="r-pilates">Pilates</button></div>
   <div id="exs"></div><button class="ghost" id="own">Add your own exercise</button>
 </main>
@@ -249,6 +261,7 @@ input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appear
 </main>
 
 <nav id="nav" aria-label="Sections"><div class="seg"><button id="t-stamps" data-tab="stamps"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM9 10h.01M15 10h.01M9 14.5h.01M15 14.5h.01"/></svg>Card</button><button id="t-work" data-tab="work"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l1.5 1.5L8 5.5M4 16l1.5 1.5L8 14.5M12 7h8M12 16h8"/></svg>Workouts</button><button id="t-lift" data-tab="lift"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12h8M8 6v12M16 6v12M4.5 9v6M19.5 9v6"/></svg>Weights</button></div></nav>
+<div id="scrim" aria-hidden="true"></div>
 <div id="toast" role="status" hidden><span></span><button></button></div>
 
 <dialog id="daysh" aria-labelledby="dy-t">
@@ -276,12 +289,12 @@ input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appear
 
 <dialog id="build" aria-labelledby="b-t">
   <div class="dh"><h2 id="b-t">New workout</h2><button class="sq x" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <label class="f" style="margin-top:14px">Name<input class="in" id="b-n" maxlength="40" placeholder="Leg day, Monday push" autocomplete="off"></label>
+  <label class="f" style="margin-top:14px">Name<input class="in" id="b-n" enterkeyhint="done" maxlength="40" placeholder="Leg day, Monday push" autocomplete="off"></label>
   <p class="f" style="margin:14px 0 4px">Who sees it</p><div class="seg" id="b-only" role="group" aria-label="Who sees it"></div>
-  <p class="f" style="margin:16px 0 8px">Folder</p><div class="tg" id="b-fs" role="group" aria-label="Folder"></div><label class="f" id="b-fl" style="margin-top:12px" hidden>New folder name<input class="in" id="b-f" maxlength="24" autocomplete="off"></label>
+  <p class="f" style="margin:16px 0 8px">Folder</p><div class="tg" id="b-fs" role="group" aria-label="Folder"></div><label class="f" id="b-fl" style="margin-top:12px" hidden>New folder name<input class="in" id="b-f" enterkeyhint="done" maxlength="24" autocomplete="off"></label>
   <div id="picked"></div>
   <h3>Add exercises</h3>
-  <input class="q" id="b-q" type="search" placeholder="Search exercises" aria-label="Search exercises to add" autocomplete="off">
+  <input class="q" id="b-q" type="search" enterkeyhint="search" placeholder="Search exercises" aria-label="Search exercises to add" autocomplete="off">
   <div class="chips" id="b-chips" role="group" aria-label="Muscle"></div>
   <div id="b-list"></div>
   <button class="ghost" id="b-own">Add your own exercise</button>
@@ -291,7 +304,7 @@ input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appear
 
 <dialog id="fdr" aria-labelledby="fd-t">
   <div class="dh"><div><h2 id="fd-t">New folder</h2><p>Shared by both of you.</p></div><button class="sq x" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <label class="f" style="margin-top:14px">Name<input class="in" id="fd-n" maxlength="24" placeholder="Arms, Upper body" autocomplete="off"></label>
+  <label class="f" style="margin-top:14px">Name<input class="in" id="fd-n" enterkeyhint="done" maxlength="24" placeholder="Arms, Upper body" autocomplete="off"></label>
   <h3 id="fd-h">Workouts in this folder</h3>
   <div id="fd-l"></div>
   <p class="err" id="fd-e" role="alert" hidden></p>
@@ -634,7 +647,7 @@ const dot=g=>GC[g]?`<i class="gd" style="background:${INKS[GC[g]][1][palOf(lookO
 const chips=(id,gs,on)=>{const x=$(id).scrollLeft;$(id).innerHTML=['All',...gs].map(g=>`<button data-g="${g}" aria-pressed="${g===on}">${dot(g)}${g}</button>`).join('');$(id).scrollLeft=x};
 // Both people's latest, side by side
 const nb=(e,p)=>{const x=logOf(p,e.id)[0],n=`data-ex="${esc(e.id)}" data-p="${p}"`;if(!x)return `<button class="nb no" ${n} aria-label="Add ${NAMES[p]}'s ${esc(e.name)}">Add</button>`;
- const[v,u]=e.t==='time'?[x.m,'min']:x.w?[x.w,'lb']:x.r?[x.r,e.t==='hold'?'sec':'reps']:[0,'lb'];return `<button class="nb${x.d===today()&&!x.b?' new':''}" ${n} aria-label="${NAMES[p]}: ${v} ${u}. Change"><b>${v}</b>${u==='lb'?'':`<small>${u}</small>`}</button>`};
+ const[v,u]=e.t==='time'?[x.m,'min']:x.w?[x.w,'lb']:x.r?[x.r,e.t==='hold'?'sec':'reps']:[0,'lb'];return `<button class="nb${x.d===today()&&!x.b?' new':''}" ${n} aria-label="${NAMES[p]}: ${v} ${u}. Change"><b${String(v).length>4?' class="lg"':''}>${v}</b>${u==='lb'?'':`<small>${u}</small>`}</button>`};
 const cols=l=>`<div class="cols${l.length<2?' solo':''}"><span style="text-align:left">${tab==='lift'&&region==='cardio'?'':'Pounds'}</span>${l.map(p=>`<span>${NAMES[p]}</span>`).join('')}</div>`,PP=['tanner','katie'];
 const row=(e,l=PP,sub='',o='')=>`<div class="lr${l.length<2?' solo':''}" data-o="${esc(o)}"><button class="nm" data-ex="${esc(e.id)}">${esc(e.name)}${sub}</button>${l.map(p=>nb(e,p)).join('')}</div>`;
 const putBack=e=>`<div class="ex"><span class="off">${esc(e.name)}</span><button class="lk" data-back="${esc(e.id)}">Put back</button></div>`;
@@ -648,7 +661,7 @@ function drawLifts(){
   return l.length?`<div class="gh">${gHead(g)}${editing&&!q?`<button class="lk" data-none="${g}">Remove all</button>`:''}</div>`+l.map(e=>editing?`<div class="ex"><span>${esc(e.name)}</span><button class="lk" data-ren="${esc(e.id)}" aria-label="Rename ${esc(e.name)}" style="margin-left:auto">Rename</button><button class="lk" data-rm="${esc(e.id)}" aria-label="Remove ${esc(e.name)}">Remove</button></div>`:row(e)).join(''):''}).join('');
  if(gone.length&&(editing||q))h+=`<div class="gh"><h2>Removed</h2></div>`+gone.map(putBack).join('');
  put($('exs'),h?(editing?'':cols(PP))+h:`<p class="none">${q?'No exercise by that name yet. Add it below.':ours?'Weights you add show up here. Pick a body part above to find an exercise.':'Nothing left here. Tap Edit list to put exercises back.'}</p>`)}
-function drawWho(){if(!cur)return;put($('s-who'),PP.map(p=>{const x=logOf(p,cur.id)[0];return `<button data-p="${p}" aria-pressed="${p===lp}">${NAMES[p]}<b>${x?mainOf(cur,x).replace(/ (lb|min)$/,''):'–'}</b><i>${x?[/ (lb|min)$/.exec(mainOf(cur,x))?.[1],x.s&&x.r&&x.w?`${x.s} × ${x.r}`:'',md(x.d)].filter(Boolean).join(', '):'Not added yet'}</i></button>`}).join(''));
+function drawWho(){if(!cur)return;put($('s-who'),PP.map(p=>{const x=logOf(p,cur.id)[0];return `<button data-p="${p}" aria-pressed="${p===lp}">${NAMES[p]}<b${x&&mainOf(cur,x).replace(/ (lb|min)$/,'').length>4?' class="lg"':''}>${x?mainOf(cur,x).replace(/ (lb|min)$/,''):'–'}</b><i>${x?[/ (lb|min)$/.exec(mainOf(cur,x))?.[1],x.s&&x.r&&x.w?`${x.s} × ${x.r}`:'',md(x.d)].filter(Boolean).join(', '):'Not added yet'}</i></button>`}).join(''));
  $('s-pin').textContent=pinned(cur.id)?'Remove favorite':'Favorite';$('s-pin').setAttribute('aria-pressed',pinned(cur.id))}
 function openEx(id,sl,p){cur=exOf(id);if(!cur)return;lp=p||who;undo=null;slot=sl||null;
  const tm=cur.t==='time';$('s-n').textContent=cur.name;$('s-u').textContent=tm?'minutes':cur.hand?'lb in each hand':body(cur)?'lb (0 for bodyweight)':'lb';
@@ -680,7 +693,7 @@ const useful=p=>[mainOf(cur,p.e),restOf(cur,p.e)].filter(Boolean).join(', ');
 for(const v of['pointerdown','pointermove'])$('plot').addEventListener(v,probe);
 $('plot').addEventListener('pointerleave',()=>{if($('hair'))$('hair').innerHTML='';$('ch-r').textContent=$('ch-r').dataset.x||''});
 const chartRO=new ResizeObserver(()=>drawChart());chartRO.observe($('sheet'));
-function drawHist(){if(!cur)return;drawWho();drawChart();const tm=cur.t==='time',l=logOf(lp,cur.id),best=Math.max(0,...l.map(e=>tm?e.m:e.w));
+function drawHist(){if(!cur)return;fitW();drawWho();drawChart();const tm=cur.t==='time',l=logOf(lp,cur.id),best=Math.max(0,...l.map(e=>tm?e.m:e.w));
  $('hist').innerHTML=(l.length||undo?`<h3>History<span>${best?`Best ${best}${tm?' min':' lb'}`:''}</span></h3>`:'')+(undo?'<button class="lk" id="undo">Entry removed. Undo</button>':'')+l.slice(0,20).map(e=>`<div class="h${e.k===editK?' now':''}"><span>${md(e.d)}</span><div><button class="ed" data-ed="${esc(e.k)}" aria-label="Edit ${md(e.d)}: ${mainOf(cur,e)} ${restOf(cur,e)}"><b>${mainOf(cur,e)}</b><span>${restOf(cur,e)}</span></button></div><button data-del="${esc(e.k)}" aria-label="Remove ${md(e.d)} entry">${CROSS}</button></div>`).join('')+(l.length?'<p class="none" style="padding:8px 0 0;font-size:14px">Tap an entry to edit it.</p>':'')}
 const putLog=(id,k,v)=>merge('lifts/'+lp+'_'+id,{who:lp,ex:id,log:{[k]:v}});
 
@@ -728,11 +741,22 @@ on('l-o','click',()=>window.leave());on('l-r','click',()=>setLook(DEFAULT[who]))
 on('flip','click',()=>{const c=$('card');c.classList.add('f1');setTimeout(()=>{flip=!flip;draw();c.classList.remove('f1');c.classList.add('f2');setTimeout(()=>c.classList.remove('f2'),260)},matchMedia('(prefers-reduced-motion:reduce)').matches?0:170)});
 on('prev','click',()=>step(-1));on('next','click',()=>step(1));
 pick('mode','button',b=>{view=b.dataset.m;draw()});
-let tx=null,ty=0,dx=0,swiped=0;
-$('card').addEventListener('touchstart',e=>{tx=e.touches.length===1?e.touches[0].clientX:null;ty=e.touches[0].clientY;dx=0},{passive:true});
-$('card').addEventListener('touchmove',e=>{if(tx===null)return;const x=e.touches[0].clientX-tx,y=e.touches[0].clientY-ty;if(!dx&&Math.abs(y)>Math.abs(x)){if(Math.abs(y)>8)tx=null;return}
- if(!dx&&Math.abs(x)<8)return;dx=x;$('days').style.transform=`translateX(${x<0&&$('next').disabled?x*.2:x*.8}px)`},{passive:true});
-for(const v of['touchend','touchcancel'])$('card').addEventListener(v,()=>{$('days').style.transform='';if(tx!==null&&dx){swiped=Date.now();if(v==='touchend'&&Math.abs(dx)>50)step(dx>0?-1:1)}tx=null;dx=0});
+// Swipe between weeks: the card's contents are the finger while it is down, then carry on at the speed it left.
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,DRAWER='cubic-bezier(.32,.72,0,1)',OUT='cubic-bezier(.23,1,.32,1)';
+addEventListener('touchstart',()=>{},{passive:true}); // iOS shows :active only when something listens for touches
+let tx=null,ty=0,dx=0,x0=0,vx=0,lx=0,lt=0,swiped=0,glide=null;
+const at0=()=>new DOMMatrix(getComputedStyle($('days')).transform).m41,setX=x=>$('days').style.transform=x?`translateX(${x}px)`:'';
+function glideTo(from,to,ms,ease,then){setX(to);if(calm()){then?.();return}const g=glide=$('days').animate([{transform:`translateX(${from}px)`},{transform:`translateX(${to}px)`}],{duration:ms,easing:ease});g.then=then;g.onfinish=()=>{if(glide!==g)return;glide=null;then?.()}}
+$('card').addEventListener('touchstart',e=>{if(e.touches.length>1){tx=null;return}
+ x0=0;if(glide){const g=glide,x=at0();glide=null;g.cancel();if(g.then)g.then(1);else{x0=x;setX(x)}}
+ tx=lx=e.touches[0].clientX;ty=e.touches[0].clientY;dx=0;vx=0;lt=e.timeStamp},{passive:true});
+$('card').addEventListener('touchmove',e=>{if(tx===null)return;const c=e.touches[0].clientX,x=c-tx,y=e.touches[0].clientY-ty;if(!dx&&!x0&&Math.abs(y)>Math.abs(x)){if(Math.abs(y)>8)tx=null;return}
+ if(!dx&&Math.abs(x)<8)return;if(!dx)tx+=x>0?8:-8;dx=c-tx||.1;const dt=e.timeStamp-lt;if(dt>0){vx=.6*(c-lx)/dt+.4*vx;lx=c;lt=e.timeStamp}const p=x0+dx;setX(p<0&&$('next').disabled||p>0&&$('prev').disabled?p*.2:p)},{passive:true});
+for(const v of['touchend','touchcancel'])$('card').addEventListener(v,e=>{const moved=dx||x0;if(tx===null||!moved){tx=null;return}
+ const x=at0(),W=$('card').offsetWidth,n=x>0?-1:1,sp=e.timeStamp-lt>90?0:vx;tx=null;if(dx)swiped=Date.now();dx=0;
+ const go=v==='touchend'&&!$(n<0?'prev':'next').disabled&&(Math.abs(x)>W*.33&&sp*x>=0||Math.abs(sp)>.35&&sp*x>0&&Math.abs(x)>12);
+ if(!go)return glideTo(x,0,300,DRAWER);
+ const end=-n*W;glideTo(x,end,Math.max(90,Math.min(200,Math.abs(end-x)/Math.max(Math.abs(sp),1.4))),'linear',cut=>{step(n);slide='';$('days').classList.remove('inl','inr');cut||calm()?setX(0):glideTo(n*W*.6,0,320,DRAWER)})});
 pick('days','button',b=>{if(Date.now()-swiped<350)return;if(b.id==='sum')return openGoal('me');if(b.dataset.mo){view='month';day=b.dataset.mo===today().slice(0,7)?today():b.dataset.mo+'-01';return draw()}day=b.dataset.d;draw();$('daysh').showModal();$('daysh').scrollTop=0});
 on('tod','click',()=>{tab='work';open=$('tod').dataset.go;draw();scrollTo(0,0)});
 on('ch','click',()=>openGoal('ch'));
@@ -759,7 +783,8 @@ pick('region','button',b=>{region=b.dataset.r;$('q').value='';draw()});
 on('q','input',drawLifts);on('edit','click',()=>{editing=!editing;draw()});
 const hide=(ids,v)=>pref({hide:Object.fromEntries(ids.map(i=>[i,v]))});
 pick('exs','button',b=>{const x=b.dataset;if(x.ex)openEx(x.ex,null,x.p);else if(x.ren)openRen(x.ren);else if(x.rm)hide([x.rm],true);else if(x.back)hide([x.back],null);else if(x.none){const ids=all().filter(e=>e.g===x.none&&!off(e.id)).map(e=>e.id);hide(ids,true);toast(`${x.none} removed`,'Undo',()=>hide(ids,null))}});
-let rt;function roll(a,b,up){const w=$('w');$('roll')?.remove();clearTimeout(rt);if(a===b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const n=Math.max(a.length,b.length),A=a.padStart(n),B=b.padStart(n),e=document.createElement('div');e.id='roll';e.className=up?'':'dn';e.ariaHidden='true';
+const fitW=()=>$('w').parentNode.classList.toggle('lg',$('w').value.length>4);on('w','input',fitW);
+let rt;function roll(a,b,up){const w=$('w');fitW();$('roll')?.remove();clearTimeout(rt);if(a===b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const n=Math.max(a.length,b.length),A=a.padStart(n),B=b.padStart(n),e=document.createElement('div');e.id='roll';e.className=up?'':'dn';e.ariaHidden='true';
  for(let i=0;i<n;i++){const c=document.createElement('i'),add=(t,k)=>{const x=document.createElement('span');x.className=k;x.textContent=t;c.append(x)};if(A[i]===B[i])add(B[i],'');else{if(A[i]!==' ')add(A[i],'o');if(B[i]!==' ')add(B[i],'n')}e.append(c)}
  w.classList.add('rolling');w.after(e);rt=setTimeout(()=>{e.remove();w.classList.remove('rolling')},240)}
 pick('stepr','[data-step]',b=>{const a=String(+$('w').value||0),v=String(Math.max(0,Math.round(((+$('w').value||0)+ +b.dataset.step)*100)/100));$('w').value=v;roll(a,v,+b.dataset.step>0)});
@@ -852,15 +877,26 @@ on('addf','submit',async e=>{e.preventDefault();const n=$('a-n').value.trim(),g=
  try{if(!db)throw{code:'offline'};await db.doc('exercises/'+id).set({name:n,g});$('add').close();if($('build').open){if(!exOf(id)){ownEx.set(id,{name:n,g});derive()}draft.ex.push(id);$('b-q').value='';drawBuild()}else{$('q').value='';region=regionOf(g);draw()}}catch(err){bad(why(err))}});
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>{if(d.contains($('toast')))document.body.append($('toast'))});
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if((e.target===d&&d.id!=='build')||e.target.closest('[data-close]'))d.close()});
-$('sheet').addEventListener('close',()=>{cur=null;editK=null});
-// Pull a panel down to close it
-for(const d of document.querySelectorAll('dialog:not(#pb)')){let y0=null,x0=0,dy=0,t0=0,on=false;const end=()=>{if(!on){y0=null;return}const go=dy>120||(dy>40&&dy/(Date.now()-t0)>.55);on=false;y0=null;d.classList.remove('pull');d.classList.add('back');d.style.transform=go?'translateY(105%)':'';setTimeout(()=>{d.classList.remove('back');if(go){d.close();d.style.transform=''}},go?200:240)};
- d.addEventListener('touchstart',e=>{if(innerWidth>=640||e.touches.length>1||d.scrollTop>0||e.target.closest('input,select,.chips,#plot'))return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;on=false;t0=Date.now()},{passive:true});
- d.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(!on){if(dy<=0||Math.abs(e.touches[0].clientX-x0)>dy||d.scrollTop>0){if(Math.abs(dy)>6||Math.abs(e.touches[0].clientX-x0)>6)y0=null;return}if(dy<6)return;on=true;d.classList.add('pull')}e.preventDefault();d.style.transform=`translateY(${Math.max(0,dy)}px)`},{passive:false});
- d.addEventListener('touchend',end);d.addEventListener('touchcancel',()=>{dy=0;end()})}
+$('sheet').addEventListener('close',()=>{if($('sheet').open)return;cur=null;editK=null});
+// Panels open and close at once as far as the app is concerned; only the picture slides.
+for(const d of document.querySelectorAll('dialog')){const P=HTMLDialogElement.prototype;let mv=null;const stop=()=>{mv?.cancel();mv=null;d.classList.remove('out')},small=()=>innerWidth<640&&d.id!=='pb';
+ d.showModal=()=>{stop();d.style.transform='';P.showModal.call(d);if(calm())return;
+  mv=d.animate(small()?[{transform:'translateY(100%)'},{transform:'none'}]:[{transform:'scale(.96)',opacity:0},{transform:'none',opacity:1}],small()?{duration:340,easing:DRAWER}:{duration:200,easing:OUT});
+  try{d.animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease',pseudoElement:'::backdrop'})}catch{}};
+ d.close=(from=0)=>{if(!d.open)return;const top=d.scrollTop,h=d.offsetHeight,y=mv?.playState==='running'?new DOMMatrix(getComputedStyle(d).transform).m42:+from||0;stop();P.close.call(d);d.style.transform='';
+  if(calm()||!small()||document.querySelector('dialog[open]'))return;d.classList.add('out');d.scrollTop=top;
+  const t={duration:Math.max(130,240*(1-y/h)),easing:from?OUT:DRAWER},m=mv=d.animate([{transform:`translateY(${y}px)`},{transform:'translateY(100%)'}],{...t,fill:'forwards'});m.onfinish=()=>{if(mv===m)stop()};
+  if(d.id!=='look')$('scrim').animate([{opacity:Math.max(0,1-y/h)},{opacity:0}],t)};
+ // Pull a panel down to close it
+ if(d.id==='pb')continue;let y0=null,x0=0,dy=0,vy=0,ly=0,lt=0,on=false;
+ const end=e=>{if(!on){y0=null;return}const v=e.timeStamp-lt>90?0:vy,go=e.type==='touchend'&&v>-.1&&(dy>Math.min(140,d.offsetHeight*.4)||v>.4&&dy>12);on=false;y0=null;d.classList.remove('pull');if(go)return d.close(dy);d.classList.add('back');d.style.transform='';setTimeout(()=>d.classList.remove('back'),300)};
+ d.addEventListener('touchstart',e=>{if(innerWidth>=640||e.touches.length>1||d.scrollTop>0||e.target.closest('input,select,.chips,#plot'))return;y0=ly=e.touches[0].clientY;x0=e.touches[0].clientX;dy=vy=0;lt=e.timeStamp;on=false},{passive:true});
+ d.addEventListener('touchmove',e=>{if(y0===null)return;const c=e.touches[0].clientY;dy=c-y0;if(!on){if(dy<=0||Math.abs(e.touches[0].clientX-x0)>dy||d.scrollTop>0){if(Math.abs(dy)>6||Math.abs(e.touches[0].clientX-x0)>6)y0=null;return}if(dy<6)return;on=true;mv?.finish();d.classList.remove('back');d.classList.add('pull')}
+  e.preventDefault();const dt=e.timeStamp-lt;if(dt>0){vy=.6*(c-ly)/dt+.4*vy;ly=c;lt=e.timeStamp}d.style.transform=`translateY(${dy<0?dy*.15:dy}px)`},{passive:false});
+ d.addEventListener('touchend',end);d.addEventListener('touchcancel',end)}
 // Closing the builder with changes in it offers them back
 const draftKey=()=>JSON.stringify([draft.name,draft.ex,draft.only||'',draft.folder||'']);
-$('build').addEventListener('close',()=>{if(draftWas&&draftKey()!==draftWas&&(draft.name.trim()||draft.ex.length)){const d=draft,w=draftWas;toast('Workout not saved','Keep editing',()=>{openBuild(d);draftWas=w})}draftWas=''});
+$('build').addEventListener('close',()=>{if($('build').open)return;if(draftWas&&draftKey()!==draftWas&&(draft.name.trim()||draft.ex.length)){const d=draft,w=draftWas;toast('Workout not saved','Keep editing',()=>{openBuild(d);draftWas=w})}draftWas=''});
 // The title slides up into a slim bar once it scrolls away
 let mt;const miniBar=()=>{mt=0;const h=[...document.querySelectorAll('main:not([hidden]) h1')].find(x=>x.offsetParent),m=$('mini'),on=!!h&&h.getBoundingClientRect().bottom<$('bar-top').offsetHeight+8;m.classList.toggle('on',on);if(on){m.firstElementChild.textContent=h.textContent;m.lastElementChild.textContent=tab==='stamps'?NAMES[who]:''}};
 addEventListener('scroll',()=>{mt||=requestAnimationFrame(miniBar)},{passive:true});on('mini','click',()=>scrollTo({top:0,behavior:'smooth'}));
